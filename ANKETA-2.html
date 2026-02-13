@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кариерен тест</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #141E30, #243B55);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.quiz-container {
+    width: 90%;
+    max-width: 750px;
+    background: rgba(255,255,255,0.08);
+    padding: 30px;
+    border-radius: 20px;
+}
+
+.progress {
+    height: 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.progress-bar {
+    height: 6px;
+    width: 0%;
+    background: #ffcc00;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+.question {
+    animation: fadeSlide 0.4s ease;
+}
+
+@keyframes fadeSlide {
+    from {opacity:0; transform:translateX(30px);}
+    to {opacity:1; transform:translateX(0);}
+}
+
+.answers label {
+    display: block;
+    margin: 12px 0;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.1);
+    transition: 0.3s;
+}
+
+.answers label:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+input[type="radio"] {
+    display: none;
+}
+
+.buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#prevBtn { background: #888; color: white; }
+#nextBtn { background: #ffcc00; }
+
+.result {
+    display: none;
+    text-align: center;
+}
+.result-card {
+    padding: 25px;
+    border-radius: 15px;
+    animation: fadeSlide 0.6s ease;
+}
+
+.design-bg {
+    background: linear-gradient(135deg, #6a11cb, #9d50bb);
+}
+
+.art-bg {
+    background: linear-gradient(135deg, #ff8008, #ff5e00);
+}
+
+.science-bg {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+}
+.quiz-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.quiz-header h1 {
+    font-size: 22px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.quiz-header p {
+    font-size: 14px;
+    opacity: 0.85;
+}
+.quiz-header {
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.header-row {
+    display: flex;
+    align-items: center; /* вертикално центриране на текста спрямо логото */
+    gap: 15px;           /* разстояние между лого и текст */
+}
+
+.school-logo {
+    width: 120px; /* може да увеличиш/намалиш според нуждите */
+    height: auto;
+}
+
+.header-text h1 {
+    font-size: 22px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.header-text p {
+    font-size: 14px;
+    margin: 16px 0 0 0;
+    opacity: 0.85;
+}
+
+
+</style>
+</head>
+<body>
+    <div class="quiz-container">
+<div class="quiz-header">
+    <div class="header-row">
+    <img src="SUK.png" alt="Лого на училището" class="school-logo">
+    <div class="header-text">
+    <h1>Анкета за избор на профил в 8 клас</h1>
+    <p>Попълнете анкетата, за да определите кой профил е най-подходящ за Вас.</p>
+    </div>
+    </div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<div id="questionContainer"></div>
+
+<div class="buttons">
+<button id="prevBtn">Назад</button>
+<button id="nextBtn" disabled>Напред</button>
+</div>
+
+<div class="result" id="result"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+const questions = [
+{q:"Когато започваш нов проект, ти първо:",
+a:{design:"Мисля как ще изглежда и как ще въздейства визуално",
+art:"Представям си как да изразя идея или емоция",
+science:"Определям каква информация трябва да събера и проверя"}},
+{q:"Най-голямо удовлетворение получаваш, когато:",
+a:{design:"Създадеш продукт, който хората използват",
+art:"Завършиш творба, която отразява твоя стил",
+science:"Намериш логично обяснение на сложен въпрос"}},
+{q:"Кое твърдение ти подхожда най-много?",
+a:{design:"Комбинирам различни елементи в цялостна концепция",
+art:"Експериментирам с форми и цветове",
+science:"Анализирам и откривам закономерности"}},
+{q:"В екипна работа ти най-често:",
+a:{design:"Предлагаш идеи за визията и структурата",
+art:"Внасяш креативност и оригиналност",
+science:"Следиш за точността и логиката"}},
+{q:"Кое занимание ти е най-интересно?",
+a:{design:"Създаване на визуално представяне",
+art:"Работа по художествен проект",
+science:"Провеждане на експеримент"}},
+{q:"Ако трябва да решиш проблем, ти:",
+a:{design:"Търсиш практично и визуално решение",
+art:"Подхождаш интуитивно",
+science:"Използваш факти и доказателства"}},
+{q:"Кое те описва най-добре?",
+a:{design:"Организиран и креативен",
+art:"Чувствителен към естетиката",
+science:"Систематичен и логичен"}},
+{q:"Какво те мотивира повече?",
+a:{design:"Проект с реално приложение",
+art:"Да изразиш себе си",
+science:"Да разбереш света"}},
+{q:"В бъдеще би предпочел/а да:",
+a:{design:"Създаваш дигитални продукти",
+art:"Развиваш художествени умения",
+science:"Задълбочиш знанията си в науката"}}
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+const container = document.getElementById("questionContainer");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+
+function showQuestion() {
+    container.innerHTML = "";
+
+    const q = questions[current];
+    let html = `<div class="question"><h2>${q.q}</h2><div class="answers">`;
+
+    for (let key in q.a) {
+        const checked = answers[current] === key ? "checked" : "";
+        html += `<label>
+        <input type="radio" name="answer" value="${key}" ${checked}>
+        ${q.a[key]}
+        </label>`;
+    }
+
+    html += "</div></div>";
+    container.innerHTML = html;
+
+    document.querySelectorAll('input[name="answer"]').forEach(input => {
+        input.addEventListener("change", function(){
+            answers[current] = this.value;
+            nextBtn.disabled = false;
+        });
+    });
+
+    nextBtn.disabled = answers[current] === null;
+    prevBtn.style.visibility = current === 0 ? "hidden" : "visible";
+
+    updateProgress();
+}
+
+nextBtn.addEventListener("click", () => {
+    if (current < questions.length - 1) {
+        current++;
+        showQuestion();
+    } else {
+        showResult();
+    }
+});
+
+prevBtn.addEventListener("click", () => {
+    if (current > 0) {
+        current--;
+        showQuestion();
+    }
+});
+
+function updateProgress(){
+    document.getElementById("progressBar").style.width =
+    ((current) / questions.length) * 100 + "%";
+}
+
+
+function showResult(){
+    document.querySelector(".buttons").style.display="none";
+    container.style.display="none";
+
+    let scores={design:0,art:0,science:0};
+    answers.forEach(a=>scores[a]++);
+
+    const result=document.getElementById("result");
+    result.style.display="block";
+    result.className="result result-card";
+
+    let colorConfetti = "#ffffff";
+
+    if(scores.design>scores.art && scores.design>scores.science){
+        result.classList.add("design-bg");
+        result.innerHTML=`<h2>Поздравления!</h2>
+        Профилът “Дизайн на дигитални и печатни медии” e подходящ за вас! `;
+        colorConfetti = "#9d50bb";
+    } 
+    else if(scores.art>scores.design && scores.art>scores.science){
+        result.classList.add("art-bg");
+        result.innerHTML=`<h2>Поздравления!</h2>
+        Профилът "Изобразително изкуство" е подходящ за Вас!`;
+        colorConfetti = "#ff8008";
+    } 
+    else {
+        result.classList.add("science-bg");
+        result.innerHTML=`<h2>Поздравления!</h2>
+        Профилът "Природни науки" е подходящ за Вас!`;
+        colorConfetti = "#38ef7d";
+    }
+
+    confetti({
+        particleCount: 250,
+        spread: 120,
+        origin: { y: 0.6 },
+        colors: [colorConfetti, "#ffffff"]
+    });
+}
+
+
+showQuestion();
+</script>
+
+</body>
+</html>
+
